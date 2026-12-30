@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+   <meta charset="UTF-8">
+   <title>BMI-Rechner</title>
+   <style>
+       body {
+           font-family: Arial, sans-serif;
+       }
+       .container {
+           max-width: 250px;
+           margin: auto;
+           padding: 20px;
+           border: 1px solid #ccc;
+           margin-top: 50px;
+       }
+    button {
+       padding: 15px 30px;
+       font-size: 18px;
+   }
+   </style>
+</head>
+<body>
+<div class="container">
+   <h1>BMI-Rechner</h1>
+   <label for="gewicht">Gewicht (kg):</label><br>
+   <input type="number" id="gewicht" name="gewicht"><br><br>
+   <label for="groesse">Größe (cm):</label><br>
+   <input type="number" id="groesse" name="groesse"><br><br>
+   <button onclick="berechneBMI()">Berechner BMI</button>
+   <h2>Ergebnis: <span id="bmiResult"></span></h2>
+   <p id="bmiCategory"></p>
+</div>
+
+<script>
+function berechneBMI() {
+   const gewicht = document.getElementById('gewicht').value;
+   const groesse = document.getElementById('groesse').value / 100; // in Meter umwandeln
+   const bmi = gewicht / (groesse * groesse);
+   document.getElementById('bmiResult').textContent = bmi.toFixed(2);
+
+   let category;
+   if (bmi < 18.5) {
+       category = 'Untergewicht';
+   } else if (bmi >= 18.5 && bmi <= 24.9) {
+       category = 'Normalgewicht';
+   } else if (bmi >= 25 && bmi <= 29.9) {
+       category = 'Übergewicht';
+   } else {
+       category = 'Fettleibigkeit';
+   }
+   document.getElementById('bmiCategory').textContent = `Kategorie: ${category}`;
+}
+</script>
+
+</body>
+</html>
