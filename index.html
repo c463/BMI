@@ -1,57 +1,936 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de-DE">
 <head>
-   <meta charset="UTF-8">
-   <title>BMI-Rechner</title>
-   <style>
-       body {
-           font-family: Arial, sans-serif;
-       }
-       .container {
-           max-width: 250px;
-           margin: auto;
-           padding: 20px;
-           border: 1px solid #ccc;
-           margin-top: 50px;
-       }
-    button {
-       padding: 15px 30px;
-       font-size: 18px;
-   }
-   </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; style-src 'sha256-AN5P2IaLscKfozXfO1jRcvodhFsQeam4cy+0oyARCf0='; script-src 'sha256-jiLsurrWuWH67UyjZrUFBJzA49x3SCnpYGh3flRiJ4s='; base-uri 'none'; form-action 'none'">
+    <title>BMI-Rechner</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --text: #1f2933;
+            --muted: #52606d;
+            --border: #cbd2d9;
+            --accent: #0b69a3;
+            --accent-hover: #084f7a;
+            --button-text: #ffffff;
+            --error: #b32525;
+            --cat1: #3b82c4;
+            --cat2: #2f9e63;
+            --cat3: #d99b29;
+            --cat4: #d97832;
+            --cat5: #cc4f38;
+            --cat6: #b02a2a;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #161b22;
+                --card: #1f2630;
+                --text: #e6edf3;
+                --muted: #a4b1be;
+                --border: #3d4753;
+                --accent: #58a6ff;
+                --accent-hover: #79b8ff;
+                --button-text: #0d1117;
+                --error: #ff8a80;
+                --cat1: #58a6ff;
+                --cat2: #4ac486;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px 16px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 28px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            font-size: 1.5rem;
+        }
+
+        .hint,
+        .disclaimer {
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 0.875rem;
+        }
+
+        fieldset {
+            margin: 0 0 16px;
+            padding: 0;
+            border: none;
+        }
+
+        legend,
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .optional {
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .segmented {
+            display: flex;
+            gap: 8px;
+        }
+
+        .segmented label {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            padding: 8px 10px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .segmented label:has(input:checked) {
+            border-color: var(--accent);
+            outline: 1px solid var(--accent);
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            font: inherit;
+            color: var(--text);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        input:focus-visible,
+        select:focus-visible,
+        button:focus-visible,
+        summary:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        [aria-invalid="true"] {
+            border-color: var(--error);
+        }
+
+        .zwei-spalten {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .error,
+        .status {
+            margin: 0 0 16px;
+            font-size: 0.875rem;
+        }
+
+        .error {
+            color: var(--error);
+            font-weight: 600;
+        }
+
+        .status {
+            color: var(--muted);
+        }
+
+        .aktionen {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        button {
+            padding: 11px 16px;
+            font: inherit;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .primary {
+            flex: 1 1 100%;
+            color: var(--button-text);
+            background: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .secondary {
+            flex: 1;
+            color: var(--text);
+            background: transparent;
+            border: 1px solid var(--border);
+        }
+
+        .secondary:hover {
+            border-color: var(--accent);
+        }
+
+        .result {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .result h2 {
+            margin: 0 0 6px;
+            font-size: 1.2rem;
+        }
+
+        #bmiResult {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+        }
+
+        #bmiCategory {
+            margin: 0 0 18px;
+            color: var(--muted);
+        }
+
+        .skala {
+            margin-bottom: 18px;
+        }
+
+        .skalaBalken {
+            position: relative;
+            height: 12px;
+            border-radius: 999px;
+            background: linear-gradient(to right,
+                var(--cat1) 0% 11.6667%,
+                var(--cat2) 11.6667% 33.3333%,
+                var(--cat3) 33.3333% 50%,
+                var(--cat4) 50% 66.6667%,
+                var(--cat5) 66.6667% 83.3333%,
+                var(--cat6) 83.3333% 100%);
+        }
+
+        .skalaMarker {
+            position: absolute;
+            top: -5px;
+            left: var(--position, 50%);
+            transform: translateX(-50%);
+            width: 4px;
+            height: 22px;
+            border-radius: 2px;
+            background: var(--text);
+            box-shadow: 0 0 0 2px var(--card);
+        }
+
+        .skalaLabels {
+            display: flex;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 0.7rem;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+        }
+
+        .skalaLabels span {
+            flex-basis: 0;
+        }
+
+        .skalaLabels span:nth-child(1) { flex-grow: 3.5; }
+        .skalaLabels span:nth-child(2) { flex-grow: 6.5; }
+        .skalaLabels span:nth-child(n+3) { flex-grow: 5; }
+
+        .zusatz {
+            margin: 0 0 6px;
+            color: var(--muted);
+            font-size: 0.875rem;
+        }
+
+        .hinweisBox {
+            margin: 0 0 12px;
+            padding: 12px;
+            color: var(--text);
+            background: var(--bg);
+            border-left: 3px solid var(--accent);
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        .verlauf {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 0.875rem;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .verlauf table {
+            width: 100%;
+            margin-top: 12px;
+            border-collapse: collapse;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .verlauf th,
+        .verlauf td {
+            padding: 6px 4px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .linkButton {
+            margin-top: 10px;
+            padding: 4px 0;
+            color: var(--accent);
+            background: none;
+            border: none;
+            text-decoration: underline;
+            font-size: 0.875rem;
+        }
+
+        .disclaimer {
+            margin: 20px 0 0;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
 </head>
 <body>
-<div class="container">
-   <h1>BMI-Rechner</h1>
-   <label for="gewicht">Gewicht (kg):</label><br>
-   <input type="number" id="gewicht" name="gewicht"><br><br>
-   <label for="groesse">Größe (cm):</label><br>
-   <input type="number" id="groesse" name="groesse"><br><br>
-   <button onclick="berechneBMI()">Berechner BMI</button>
-   <h2>Ergebnis: <span id="bmiResult"></span></h2>
-   <p id="bmiCategory"></p>
-</div>
+<main class="container">
+    <h1>BMI-Rechner</h1>
+    <p class="hint">Body-Mass-Index aus Gewicht und Körpergröße berechnen.</p>
+
+    <fieldset class="einheiten">
+        <legend>Einheiten</legend>
+        <div class="segmented">
+            <label><input type="radio" name="einheit" value="metrisch" checked> Metrisch (kg, cm)</label>
+            <label><input type="radio" name="einheit" value="imperial"> Imperial (lb, ft/in)</label>
+        </div>
+    </fieldset>
+
+    <form id="bmiForm" novalidate>
+        <div class="field">
+            <label for="alter">Auswertung für</label>
+            <select id="alter" name="alter">
+                <option value="erwachsene" selected>Erwachsene (ab 18 Jahren)</option>
+                <option value="jugendliche">Kinder &amp; Jugendliche (unter 18)</option>
+            </select>
+        </div>
+
+        <div id="felderMetrisch">
+            <div class="field">
+                <label for="gewicht">Gewicht (kg)</label>
+                <input type="number" id="gewicht" name="gewicht" inputmode="decimal"
+                       min="1" max="500" step="0.1" placeholder="z. B. 70,5"
+                       autocomplete="off" enterkeyhint="done" required aria-describedby="fehler">
+            </div>
+            <div class="field">
+                <label for="groesse">Größe (cm)</label>
+                <input type="number" id="groesse" name="groesse" inputmode="decimal"
+                       min="1" max="300" step="1" placeholder="z. B. 175"
+                       autocomplete="off" enterkeyhint="done" required aria-describedby="fehler">
+            </div>
+            <div class="field">
+                <label for="taille">Taillenweite (cm) <span class="optional">(optional)</span></label>
+                <input type="number" id="taille" name="taille" inputmode="decimal"
+                       min="20" max="250" step="0.5" placeholder="z. B. 85"
+                       autocomplete="off" enterkeyhint="done" aria-describedby="fehler">
+            </div>
+        </div>
+
+        <div id="felderImperial" hidden>
+            <div class="field">
+                <label for="gewichtLb">Gewicht (lb)</label>
+                <input type="number" id="gewichtLb" inputmode="decimal"
+                       min="2.2" max="1102" step="0.5" placeholder="z. B. 155"
+                       autocomplete="off" enterkeyhint="done" required aria-describedby="fehler">
+            </div>
+            <fieldset>
+                <legend>Größe (ft / in)</legend>
+                <div class="zwei-spalten">
+                    <div>
+                        <label for="fuss">Fuß (ft)</label>
+                        <input type="number" id="fuss" inputmode="numeric"
+                               min="0" max="9" step="1" placeholder="5"
+                               autocomplete="off" enterkeyhint="next" required aria-describedby="fehler">
+                    </div>
+                    <div>
+                        <label for="zoll">Zoll (in)</label>
+                        <input type="number" id="zoll" inputmode="decimal"
+                               min="0" max="11.9" step="0.5" placeholder="9"
+                               autocomplete="off" enterkeyhint="done" required aria-describedby="fehler">
+                    </div>
+                </div>
+            </fieldset>
+            <div class="field">
+                <label for="tailleIn">Taillenweite (in) <span class="optional">(optional)</span></label>
+                <input type="number" id="tailleIn" inputmode="decimal"
+                       min="8" max="98.4" step="0.5" placeholder="z. B. 33,5"
+                       autocomplete="off" enterkeyhint="done" aria-describedby="fehler">
+            </div>
+        </div>
+
+        <p id="fehler" class="error" role="alert" hidden></p>
+        <p id="status" class="status" role="status" hidden></p>
+
+        <div class="aktionen">
+            <button type="submit" class="primary">BMI berechnen</button>
+            <button type="button" id="resetBtn" class="secondary">Zurücksetzen</button>
+            <button type="button" id="teilenBtn" class="secondary">Link kopieren</button>
+        </div>
+    </form>
+
+    <section id="ergebnis" class="result" aria-live="polite" hidden>
+        <h2>Ihr BMI: <output id="bmiResult" for="gewicht groesse"></output></h2>
+        <p id="bmiCategory"></p>
+
+        <div id="skala" class="skala" aria-hidden="true">
+            <div class="skalaBalken"><span id="skalaMarker" class="skalaMarker"></span></div>
+            <div class="skalaLabels">
+                <span>&lt;18,5</span>
+                <span>18,5–25</span>
+                <span>25–30</span>
+                <span>30–35</span>
+                <span>35–40</span>
+                <span>≥40</span>
+            </div>
+        </div>
+
+        <p id="idealgewicht" class="zusatz"></p>
+        <p id="whtr" class="zusatz"></p>
+        <p id="jugendHinweis" class="hinweisBox" hidden>
+            Für Kinder und Jugendliche unter 18 Jahren muss der BMI anhand von
+            Alter, Geschlecht und WHO-Perzentilen bewertet werden. Der angezeigte
+            Wert allein ist kein aussagekräftiger Richtwert – bitte ärztlich abklären.
+        </p>
+    </section>
+
+    <details id="verlaufDetails" class="verlauf" hidden>
+        <summary>Verlauf (letzte Einträge)</summary>
+        <table>
+            <thead>
+                <tr><th>Datum</th><th>Gewicht</th><th>Größe</th><th>BMI</th></tr>
+            </thead>
+            <tbody id="verlaufBody"></tbody>
+        </table>
+        <button type="button" id="verlaufLoeschen" class="linkButton">Verlauf löschen</button>
+    </details>
+
+    <p class="disclaimer">
+        Hinweis: Der BMI ist ein grober Richtwert und berücksichtigt weder Muskelmasse
+        noch Alter, Geschlecht oder Schwangerschaft. Taillen-Größen-Verhältnis und
+        Idealgewicht sind ebenfalls nur Orientierungswerte, keine Diagnose.
+    </p>
+</main>
 
 <script>
-function berechneBMI() {
-   const gewicht = document.getElementById('gewicht').value;
-   const groesse = document.getElementById('groesse').value / 100; // in Meter umwandeln
-   const bmi = gewicht / (groesse * groesse);
-   document.getElementById('bmiResult').textContent = bmi.toFixed(2);
+    'use strict';
 
-   let category;
-   if (bmi < 18.5) {
-       category = 'Untergewicht';
-   } else if (bmi >= 18.5 && bmi <= 24.9) {
-       category = 'Normalgewicht';
-   } else if (bmi >= 25 && bmi <= 29.9) {
-       category = 'Übergewicht';
-   } else {
-       category = 'Fettleibigkeit';
-   }
-   document.getElementById('bmiCategory').textContent = `Kategorie: ${category}`;
-}
+    // WHO-Klassifikation: Grenzen sind jeweils exklusiv (z. B. 25 <= BMI < 30).
+    const KATEGORIEN = [
+        { bis: 18.5, name: 'Untergewicht' },
+        { bis: 25, name: 'Normalgewicht' },
+        { bis: 30, name: 'Übergewicht' },
+        { bis: 35, name: 'Adipositas Grad I' },
+        { bis: 40, name: 'Adipositas Grad II' },
+        { bis: Infinity, name: 'Adipositas Grad III' }
+    ];
+    const SKALA_MIN = 15;
+    const SKALA_MAX = 45;
+    const KG_PRO_LB = 0.45359237;
+    const CM_PRO_ZOLL = 2.54;
+    const SPEICHER_ZUSTAND = 'bmiRechnerZustand';
+    const SPEICHER_VERLAUF = 'bmiRechnerVerlauf';
+
+    // --- Reine Funktionen (ohne DOM, direkt testbar) ---
+
+    function parseZahl(wert) {
+        const normalisiert = String(wert).trim().replace(',', '.');
+        return normalisiert === '' ? NaN : Number(normalisiert);
+    }
+
+    function berechneBmi(gewichtKg, groesseCm) {
+        const meter = groesseCm / 100;
+        return gewichtKg / (meter * meter);
+    }
+
+    function kategorieFuer(bmi) {
+        return KATEGORIEN.find(kategorie => bmi < kategorie.bis).name;
+    }
+
+    function formatiereZahl(wert, dezimalstellen = 2) {
+        return wert.toLocaleString('de-DE', {
+            minimumFractionDigits: dezimalstellen,
+            maximumFractionDigits: dezimalstellen
+        });
+    }
+
+    function formatiereEingabe(wert, dezimalstellen = 1) {
+        const faktor = 10 ** dezimalstellen;
+        return String(Math.round(wert * faktor) / faktor);
+    }
+
+    function skalenPosition(bmi) {
+        return Math.min(100, Math.max(0, ((bmi - SKALA_MIN) / (SKALA_MAX - SKALA_MIN)) * 100));
+    }
+
+    function kgNachLb(kg) {
+        return kg / KG_PRO_LB;
+    }
+
+    function lbNachKg(lb) {
+        return lb * KG_PRO_LB;
+    }
+
+    function cmNachFussZoll(cm) {
+        const gesamtZoll = cm / CM_PRO_ZOLL;
+        const fuss = Math.floor(gesamtZoll / 12);
+        return { fuss, zoll: Math.round((gesamtZoll - fuss * 12) * 10) / 10 };
+    }
+
+    function fussZollNachCm(fuss, zoll) {
+        return (fuss * 12 + zoll) * CM_PRO_ZOLL;
+    }
+
+    function whtrKategorie(verhaeltnis) {
+        if (verhaeltnis < 0.5) return 'unter 0,50 – eher günstig';
+        if (verhaeltnis < 0.6) return '0,50 bis unter 0,60 – erhöhtes Risiko';
+        return 'ab 0,60 – deutlich erhöhtes Risiko';
+    }
+
+    // --- DOM-Anbindung ---
+
+    const form = document.getElementById('bmiForm');
+    const alterSelect = document.getElementById('alter');
+    const felderMetrisch = document.getElementById('felderMetrisch');
+    const felderImperial = document.getElementById('felderImperial');
+    const gewichtInput = document.getElementById('gewicht');
+    const groesseInput = document.getElementById('groesse');
+    const tailleInput = document.getElementById('taille');
+    const gewichtLbInput = document.getElementById('gewichtLb');
+    const fussInput = document.getElementById('fuss');
+    const zollInput = document.getElementById('zoll');
+    const tailleInInput = document.getElementById('tailleIn');
+    const fehler = document.getElementById('fehler');
+    const status = document.getElementById('status');
+    const ergebnis = document.getElementById('ergebnis');
+    const bmiResult = document.getElementById('bmiResult');
+    const bmiCategory = document.getElementById('bmiCategory');
+    const skala = document.getElementById('skala');
+    const skalaMarker = document.getElementById('skalaMarker');
+    const idealgewicht = document.getElementById('idealgewicht');
+    const whtr = document.getElementById('whtr');
+    const jugendHinweis = document.getElementById('jugendHinweis');
+    const verlaufDetails = document.getElementById('verlaufDetails');
+    const verlaufBody = document.getElementById('verlaufBody');
+    const verlaufLoeschen = document.getElementById('verlaufLoeschen');
+    const resetBtn = document.getElementById('resetBtn');
+    const teilenBtn = document.getElementById('teilenBtn');
+    const einheitRadios = document.querySelectorAll('input[name="einheit"]');
+    const alleEingaben = [gewichtInput, groesseInput, tailleInput, gewichtLbInput, fussInput, zollInput, tailleInInput];
+
+    let einheit = 'metrisch';
+
+    function aktualisiereOutputFor() {
+        bmiResult.setAttribute('for', einheit === 'metrisch'
+            ? 'gewicht groesse'
+            : 'gewichtLb fuss zoll');
+    }
+
+    function statusMeldung(text) {
+        status.textContent = text;
+        status.hidden = !text;
+    }
+
+    function zeigeFehler(nachricht, input) {
+        fehler.textContent = nachricht;
+        fehler.hidden = false;
+        ergebnis.hidden = true;
+        for (const field of alleEingaben) {
+            field.setAttribute('aria-invalid', String(field === input));
+        }
+        input.focus();
+    }
+
+    function fehlerZuruecksetzen() {
+        fehler.hidden = true;
+        fehler.textContent = '';
+        for (const field of alleEingaben) {
+            field.removeAttribute('aria-invalid');
+        }
+    }
+
+    function validiereUndLese() {
+        if (einheit === 'metrisch') {
+            const gewicht = parseZahl(gewichtInput.value);
+            const groesse = parseZahl(groesseInput.value);
+            const taille = tailleInput.value.trim() === '' ? NaN : parseZahl(tailleInput.value);
+
+            if (!Number.isFinite(gewicht) || gewicht < 1 || gewicht > 500) {
+                return { fehler: 'Bitte geben Sie ein gültiges Gewicht zwischen 1 und 500 kg ein.', input: gewichtInput };
+            }
+            if (!Number.isFinite(groesse) || groesse < 1 || groesse > 300) {
+                return { fehler: 'Bitte geben Sie eine gültige Größe zwischen 1 und 300 cm ein.', input: groesseInput };
+            }
+            if (Number.isFinite(taille) && (taille < 20 || taille > 250)) {
+                return { fehler: 'Bitte geben Sie eine gültige Taillenweite zwischen 20 und 250 cm ein.', input: tailleInput };
+            }
+            return {
+                gewichtKg: gewicht,
+                groesseCm: groesse,
+                tailleCm: Number.isFinite(taille) ? taille : NaN,
+                gewichtText: `${formatiereZahl(gewicht, 1)} kg`,
+                groesseText: `${formatiereZahl(groesse, 0)} cm`
+            };
+        }
+
+        const lb = parseZahl(gewichtLbInput.value);
+        const fuss = fussInput.value.trim() === '' ? NaN : parseZahl(fussInput.value);
+        const zoll = zollInput.value.trim() === '' ? NaN : parseZahl(zollInput.value);
+        const taille = tailleInInput.value.trim() === '' ? NaN : parseZahl(tailleInInput.value);
+
+        if (!Number.isFinite(lb) || lb < 2.2 || lb > 1102) {
+            return { fehler: 'Bitte geben Sie ein gültiges Gewicht zwischen 2,2 und 1102 lb ein.', input: gewichtLbInput };
+        }
+        if (!Number.isFinite(fuss) || fuss < 0 || fuss > 9) {
+            return { fehler: 'Bitte geben Sie eine gültige Größe in Fuß (0–9) ein.', input: fussInput };
+        }
+        if (!Number.isFinite(zoll) || zoll < 0 || zoll >= 12) {
+            return { fehler: 'Bitte geben Sie eine gültige Größe in Zoll (0–11,9) ein.', input: zollInput };
+        }
+        const gesamtZoll = fuss * 12 + zoll;
+        if (gesamtZoll < 4 || gesamtZoll > 118.11) {
+            return { fehler: 'Bitte geben Sie eine gültige Gesamtgröße zwischen 4 und 118 Zoll ein.', input: fussInput };
+        }
+        if (Number.isFinite(taille) && (taille < 8 || taille > 98.4)) {
+            return { fehler: 'Bitte geben Sie eine gültige Taillenweite zwischen 8 und 98,4 in ein.', input: tailleInInput };
+        }
+        return {
+            gewichtKg: lbNachKg(lb),
+            groesseCm: fussZollNachCm(fuss, zoll),
+            tailleCm: Number.isFinite(taille) ? taille * CM_PRO_ZOLL : NaN,
+            gewichtText: `${formatiereZahl(lb, 1)} lb`,
+            groesseText: `${formatiereZahl(fuss, 0)} ft ${formatiereZahl(zoll, 1)} in`
+        };
+    }
+
+    function zeigeErgebnis(daten) {
+        const bmi = berechneBmi(daten.gewichtKg, daten.groesseCm);
+        bmiResult.textContent = formatiereZahl(bmi);
+        const jugendlich = alterSelect.value === 'jugendliche';
+        const kategorie = kategorieFuer(bmi);
+
+        jugendHinweis.hidden = !jugendlich;
+        skala.hidden = jugendlich;
+        idealgewicht.hidden = jugendlich;
+        whtr.hidden = jugendlich;
+
+        if (jugendlich) {
+            bmiCategory.textContent = 'BMI-Wert (Altersauswertung erforderlich)';
+        } else {
+            bmiCategory.textContent = `Kategorie: ${kategorie}`;
+            skalaMarker.style.setProperty('--position', `${skalenPosition(bmi)}%`);
+
+            const meter = daten.groesseCm / 100;
+            const untere = 18.5 * meter * meter;
+            const obere = 24.9 * meter * meter;
+            const umrechnen = einheit === 'imperial' ? kgNachLb : wert => wert;
+            const einheitText = einheit === 'imperial' ? 'lb' : 'kg';
+            idealgewicht.textContent =
+                `Orientierung Normalgewicht: ca. ${formatiereZahl(umrechnen(untere), 1)}–${formatiereZahl(umrechnen(obere), 1)} ${einheitText}`;
+
+            if (Number.isFinite(daten.tailleCm)) {
+                const verhaeltnis = daten.tailleCm / daten.groesseCm;
+                whtr.textContent =
+                    `Taillen-Größen-Verhältnis: ${formatiereZahl(verhaeltnis, 2)} (${whtrKategorie(verhaeltnis)})`;
+            } else {
+                whtr.textContent = '';
+            }
+        }
+        ergebnis.hidden = false;
+        return { bmi, kategorie };
+    }
+
+    // Live-Aktualisierung ohne Fehlermeldung beim Tippen
+    function aktualisiere() {
+        const daten = validiereUndLese();
+        if (daten.fehler) {
+            ergebnis.hidden = true;
+            return null;
+        }
+        return zeigeErgebnis(daten);
+    }
+
+    function setzeEinheit(neu) {
+        if (neu === einheit) return;
+        if (einheit === 'metrisch') {
+            const gewicht = parseZahl(gewichtInput.value);
+            const groesse = parseZahl(groesseInput.value);
+            const taille = parseZahl(tailleInput.value);
+            if (Number.isFinite(gewicht)) gewichtLbInput.value = formatiereEingabe(kgNachLb(gewicht));
+            if (Number.isFinite(groesse)) {
+                const { fuss, zoll } = cmNachFussZoll(groesse);
+                fussInput.value = String(fuss);
+                zollInput.value = formatiereEingabe(zoll);
+            }
+            if (Number.isFinite(taille)) tailleInInput.value = formatiereEingabe(taille / CM_PRO_ZOLL);
+        } else {
+            const lb = parseZahl(gewichtLbInput.value);
+            const fuss = parseZahl(fussInput.value);
+            const zoll = parseZahl(zollInput.value);
+            const taille = parseZahl(tailleInInput.value);
+            if (Number.isFinite(lb)) gewichtInput.value = formatiereEingabe(lbNachKg(lb));
+            if (Number.isFinite(fuss) && Number.isFinite(zoll)) {
+                groesseInput.value = formatiereEingabe(fussZollNachCm(fuss, zoll), 0);
+            }
+            if (Number.isFinite(taille)) tailleInput.value = formatiereEingabe(taille * CM_PRO_ZOLL);
+        }
+        einheit = neu;
+        felderMetrisch.hidden = neu !== 'metrisch';
+        felderImperial.hidden = neu !== 'imperial';
+        aktualisiereOutputFor();
+        fehlerZuruecksetzen();
+        statusMeldung('');
+        aktualisiere();
+        speichereZustand();
+    }
+
+    // --- Speichern, Verlauf, Teilen ---
+
+    function ladeJSON(schluessel, fallback) {
+        try {
+            const wert = localStorage.getItem(schluessel);
+            return wert ? JSON.parse(wert) : fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function speichereJSON(schluessel, daten) {
+        try {
+            localStorage.setItem(schluessel, JSON.stringify(daten));
+        } catch {
+            // Speicher nicht verfügbar (z. B. privater Modus) – ohne Abbruch fortfahren.
+        }
+    }
+
+    function speichereZustand() {
+        const daten = einheit === 'metrisch'
+            ? { gewicht: gewichtInput.value, groesse: groesseInput.value, taille: tailleInput.value }
+            : { gewichtLb: gewichtLbInput.value, fuss: fussInput.value, zoll: zollInput.value, tailleIn: tailleInInput.value };
+        speichereJSON(SPEICHER_ZUSTAND, { einheit, alter: alterSelect.value, ...daten });
+    }
+
+    function stelleZustandWiederHer() {
+        const params = new URLSearchParams(location.search);
+        const urlDaten = Object.fromEntries(params);
+        const gespeichert = ladeJSON(SPEICHER_ZUSTAND, {});
+        const daten = Object.keys(urlDaten).length ? urlDaten : gespeichert;
+
+        if (daten.einheit === 'metrisch' || daten.einheit === 'imperial') {
+            einheit = daten.einheit;
+            for (const radio of einheitRadios) radio.checked = radio.value === einheit;
+            felderMetrisch.hidden = einheit !== 'metrisch';
+            felderImperial.hidden = einheit !== 'imperial';
+            aktualisiereOutputFor();
+        }
+        if (daten.alter === 'jugendliche' || daten.alter === 'erwachsene') {
+            alterSelect.value = daten.alter;
+        }
+        for (const [id, input] of Object.entries({
+            gewicht: gewichtInput, groesse: groesseInput, taille: tailleInput,
+            gewichtLb: gewichtLbInput, fuss: fussInput, zoll: zollInput, tailleIn: tailleInInput
+        })) {
+            input.value = typeof daten[id] === 'string' ? daten[id] : '';
+        }
+        aktualisiere();
+    }
+
+    function verlaufEintragen(daten, ergebnisWert) {
+        const liste = ladeJSON(SPEICHER_VERLAUF, []);
+        const eintrag = {
+            datum: new Date().toISOString().slice(0, 10),
+            gewicht: daten.gewichtText,
+            groesse: daten.groesseText,
+            bmi: formatiereZahl(ergebnisWert.bmi),
+            kategorie: ergebnisWert.kategorie
+        };
+        const letzter = liste[0];
+        if (letzter && letzter.datum === eintrag.datum && letzter.gewicht === eintrag.gewicht && letzter.bmi === eintrag.bmi) {
+            return;
+        }
+        liste.unshift(eintrag);
+        speichereJSON(SPEICHER_VERLAUF, liste.slice(0, 10));
+        verlaufDarstellen();
+    }
+
+    function verlaufDarstellen() {
+        const liste = ladeJSON(SPEICHER_VERLAUF, []);
+        verlaufDetails.hidden = liste.length === 0;
+        verlaufBody.replaceChildren();
+        for (const eintrag of liste) {
+            const zeile = document.createElement('tr');
+            const datum = new Date(`${eintrag.datum}T12:00:00`);
+            const werte = [
+                Number.isNaN(datum.getTime()) ? eintrag.datum : datum.toLocaleDateString('de-DE'),
+                eintrag.gewicht,
+                eintrag.groesse,
+                eintrag.bmi
+            ];
+            for (const wert of werte) {
+                const zelle = document.createElement('td');
+                zelle.textContent = wert;
+                zeile.append(zelle);
+            }
+            verlaufBody.append(zeile);
+        }
+    }
+
+    function teilbarenLinkErstellen() {
+        const daten = validiereUndLese();
+        if (daten.fehler) {
+            zeigeFehler(daten.fehler, daten.input);
+            return;
+        }
+        const params = new URLSearchParams({ einheit, alter: alterSelect.value });
+        if (einheit === 'metrisch') {
+            params.set('gewicht', formatiereEingabe(daten.gewichtKg));
+            params.set('groesse', formatiereEingabe(daten.groesseCm));
+            if (Number.isFinite(daten.tailleCm)) params.set('taille', formatiereEingabe(daten.tailleCm));
+        } else {
+            params.set('gewichtLb', formatiereEingabe(parseZahl(gewichtLbInput.value)));
+            params.set('fuss', formatiereEingabe(parseZahl(fussInput.value), 0));
+            params.set('zoll', formatiereEingabe(parseZahl(zollInput.value)));
+            if (Number.isFinite(daten.tailleCm)) params.set('tailleIn', formatiereEingabe(daten.tailleCm / CM_PRO_ZOLL));
+        }
+        const basis = location.href.split('?')[0];
+        const link = `${basis}?${params.toString()}`;
+        try {
+            history.replaceState(null, '', link);
+        } catch {
+            // Auf file:// kann history.replaceState eingeschränkt sein.
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link)
+                .then(() => statusMeldung('Link in die Zwischenablage kopiert.'))
+                .catch(() => statusMeldung(`Link: ${link}`));
+        } else {
+            statusMeldung(`Link: ${link}`);
+        }
+    }
+
+    // --- Ereignisse ---
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        const daten = validiereUndLese();
+        if (daten.fehler) {
+            zeigeFehler(daten.fehler, daten.input);
+            return;
+        }
+        fehlerZuruecksetzen();
+        const ergebnisWert = zeigeErgebnis(daten);
+        verlaufEintragen(daten, ergebnisWert);
+        speichereZustand();
+    });
+
+    for (const input of alleEingaben) {
+        input.addEventListener('input', () => {
+            fehlerZuruecksetzen();
+            statusMeldung('');
+            aktualisiere();
+            speichereZustand();
+        });
+        // Fehlermeldung erst beim Verlassen eines ausgefüllten Feldes, nicht bei jedem Tastendruck
+        input.addEventListener('blur', () => {
+            if (input.value.trim() === '') return;
+            const daten = validiereUndLese();
+            if (daten.fehler && daten.input === input) {
+                zeigeFehler(daten.fehler, input);
+            }
+        });
+    }
+
+    alterSelect.addEventListener('change', () => {
+        aktualisiere();
+        speichereZustand();
+    });
+
+    for (const radio of einheitRadios) {
+        radio.addEventListener('change', () => {
+            if (radio.checked) setzeEinheit(radio.value);
+        });
+    }
+
+    resetBtn.addEventListener('click', () => {
+        for (const input of alleEingaben) input.value = '';
+        alterSelect.value = 'erwachsene';
+        for (const radio of einheitRadios) radio.checked = radio.value === 'metrisch';
+        einheit = 'metrisch';
+        felderMetrisch.hidden = false;
+        felderImperial.hidden = true;
+        aktualisiereOutputFor();
+        ergebnis.hidden = true;
+        fehlerZuruecksetzen();
+        statusMeldung('');
+        speichereZustand();
+    });
+
+    teilenBtn.addEventListener('click', teilbarenLinkErstellen);
+
+    verlaufLoeschen.addEventListener('click', () => {
+        speichereJSON(SPEICHER_VERLAUF, []);
+        verlaufDarstellen();
+    });
+
+    stelleZustandWiederHer();
+    verlaufDarstellen();
 </script>
-
 </body>
 </html>
